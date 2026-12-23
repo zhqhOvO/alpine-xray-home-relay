@@ -147,6 +147,19 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/zhqhOvO/alpine-xray-home
 
 如果线路机有多个客户端入站，需要增加 `CLIENT_INBOUND_TAG='你的客户端入站tag'`。脚本会先备份配置，执行 `sing-box check`，然后重启 `sing-box` 服务。
 
+## 7. 保留 26574，新增独立家宽入口
+
+如果不想改动现有 `VLESS-REALITY-26574.json`，可以复制它创建新的入口。下面脚本默认新建线路机 TCP/20133，只把这个新入口转发到家宽，26574 保持原样。
+
+```bash
+HOME_UUID='家宽UUID' \
+HOME_REALITY_PUBLIC_KEY='家宽REALITY_PUBLIC_KEY' \
+HOME_REALITY_SHORT_ID='家宽REALITY_SHORT_ID' \
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/zhqhOvO/alpine-xray-home-relay/main/setup-la-sing-box-home-port-relay.sh)"
+```
+
+新入口沿用 26574 的 VLESS REALITY 参数。客户端配置只需要把端口从 `26574` 改成 `20133`。如需其他端口，可增加 `HOME_ENTRY_PORT='端口'`。
+
 ## 前提
 
 脚本需要 Alpine 主机的本地终端、串口或 Web 控制台，并且有 root 权限。只有一个商家代理端口、没有系统控制台时，不能安装 Xray，只能使用商家提供的 SOCKS5、HTTP 或 Shadowsocks 参数。
