@@ -127,6 +127,26 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/zhqhOvO/alpine-xray-home
 
 3x-ui 管理的配置可能会被面板重新生成。此时请在 3x-ui 的 Xray 配置编辑器中添加出站和路由，或者先导出为普通 JSON 再运行脚本。
 
+## 6. 线路机使用 sing-box
+
+如果洛杉矶线路机使用的是 sing-box，请使用单独的脚本。它会写入 sing-box 的 `vless` 出站、REALITY TLS 配置和 `route.rules`。
+
+```bash
+HOME_UUID='家宽UUID' \
+HOME_REALITY_PUBLIC_KEY='家宽REALITY_PUBLIC_KEY' \
+HOME_REALITY_SHORT_ID='家宽REALITY_SHORT_ID' \
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/zhqhOvO/alpine-xray-home-relay/main/setup-la-sing-box-home-relay.sh)"
+```
+
+脚本默认寻找：
+
+```text
+/etc/sing-box/config.json
+/usr/local/etc/sing-box/config.json
+```
+
+如果线路机有多个客户端入站，需要增加 `CLIENT_INBOUND_TAG='你的客户端入站tag'`。脚本会先备份配置，执行 `sing-box check`，然后重启 `sing-box` 服务。
+
 ## 前提
 
 脚本需要 Alpine 主机的本地终端、串口或 Web 控制台，并且有 root 权限。只有一个商家代理端口、没有系统控制台时，不能安装 Xray，只能使用商家提供的 SOCKS5、HTTP 或 Shadowsocks 参数。
