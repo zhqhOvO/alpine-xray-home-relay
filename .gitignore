@@ -1,5 +1,7 @@
 *.bak
+*.bak.*
 *.log
 *.key
 credentials*
+sing-box-home-*.txt
 
