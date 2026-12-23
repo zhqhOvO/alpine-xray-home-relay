@@ -94,6 +94,39 @@ journalctl -u xray -n 50 --no-pager
 
 最后从客户端访问 IP 查询网站，确认出口显示的是家宽当前公网 IP。
 
+## 5. 洛杉矶线路机一键配置
+
+线路机已经安装 Xray，并且使用普通 JSON 配置时，可以直接拉取脚本。脚本会先备份配置，写入家宽 VLESS 出站和客户端入站路由，检查配置后重启 Xray。
+
+如果线路机只有一个客户端入站，通常不需要填写 `CLIENT_INBOUND_TAG`：
+
+```bash
+HOME_UUID='家宽UUID' \
+HOME_REALITY_PUBLIC_KEY='家宽REALITY_PUBLIC_KEY' \
+HOME_REALITY_SHORT_ID='家宽REALITY_SHORT_ID' \
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/zhqhOvO/alpine-xray-home-relay/main/setup-la-xray-home-relay.sh)"
+```
+
+如果线路机有多个客户端入站，先查看入站 tag，然后补上变量：
+
+```bash
+CLIENT_INBOUND_TAG='你的客户端入站tag' \
+HOME_UUID='家宽UUID' \
+HOME_REALITY_PUBLIC_KEY='家宽REALITY_PUBLIC_KEY' \
+HOME_REALITY_SHORT_ID='家宽REALITY_SHORT_ID' \
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/zhqhOvO/alpine-xray-home-relay/main/setup-la-xray-home-relay.sh)"
+```
+
+配置路径不是常见路径时，可以指定：
+
+```bash
+XRAY_CONFIG='/你的/xray/config.json' XRAY_SERVICE='xray' \
+HOME_UUID='家宽UUID' HOME_REALITY_PUBLIC_KEY='家宽REALITY_PUBLIC_KEY' HOME_REALITY_SHORT_ID='家宽REALITY_SHORT_ID' \
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/zhqhOvO/alpine-xray-home-relay/main/setup-la-xray-home-relay.sh)"
+```
+
+3x-ui 管理的配置可能会被面板重新生成。此时请在 3x-ui 的 Xray 配置编辑器中添加出站和路由，或者先导出为普通 JSON 再运行脚本。
+
 ## 前提
 
 脚本需要 Alpine 主机的本地终端、串口或 Web 控制台，并且有 root 权限。只有一个商家代理端口、没有系统控制台时，不能安装 Xray，只能使用商家提供的 SOCKS5、HTTP 或 Shadowsocks 参数。
