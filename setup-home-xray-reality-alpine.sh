@@ -52,8 +52,8 @@ fi
 echo "[2/6] 生成 UUID 和 REALITY 密钥..."
 UUID="$("$XRAY" uuid)"
 KEYS="$("$XRAY" x25519)"
-PRIVATE_KEY="$(printf '%s\n' "$KEYS" | sed -n 's/^Private key: //p' | head -n 1)"
-PUBLIC_KEY="$(printf '%s\n' "$KEYS" | sed -n 's/^Public key: //p' | head -n 1)"
+PRIVATE_KEY="$(printf '%s\n' "$KEYS" | sed -n -E 's/^(Private key|PrivateKey): //p' | head -n 1)"
+PUBLIC_KEY="$(printf '%s\n' "$KEYS" | sed -n -E 's/^(Public key|Password|Password \(PublicKey\)): //p' | head -n 1)"
 SHORT_ID="$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')"
 
 if [ -z "$PRIVATE_KEY" ] || [ -z "$PUBLIC_KEY" ]; then
@@ -164,3 +164,4 @@ cat "$CREDENTIALS"
 echo
 echo "路由器请转发公网 TCP/${HOME_PORT} 到此 Alpine 主机的 TCP/${HOME_PORT}。"
 echo "参数已保存到 ${CREDENTIALS}。"
+
