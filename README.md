@@ -4,7 +4,7 @@
 确认你已经进入 Alpine 主机的 root shell 后，可以直接执行：
 
 ```sh
-apk add --no-cache curl ca-certificates && HOME_PORT=20132 ash -c "$(curl -fsSL https://raw.githubusercontent.com/zhqhOvO/alpine-xray-home-relay/main/setup-home-xray-reality-alpine.sh)"
+apk add --no-cache curl ca-certificates && curl -fsSL "https://raw.githubusercontent.com/zhqhOvO/alpine-xray-home-relay/main/setup-home-xray-reality-alpine.sh?$(date +%s)" | HOME_PORT=20132 ash
 ```
 
 脚本默认监听 TCP/20132。执行前请确认端口转发和当前配置允许覆盖对应的 Xray 配置分片。
@@ -97,4 +97,5 @@ journalctl -u xray -n 50 --no-pager
 ## 前提
 
 脚本需要 Alpine 主机的本地终端、串口或 Web 控制台，并且有 root 权限。只有一个商家代理端口、没有系统控制台时，不能安装 Xray，只能使用商家提供的 SOCKS5、HTTP 或 Shadowsocks 参数。
+
 
