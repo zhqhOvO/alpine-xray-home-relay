@@ -1,0 +1,90 @@
+# 洛杉矶线路机转 Alpine 家宽落地机
+
+## 1. 在 Alpine 落地机运行脚本
+
+使用 Alpine 专用脚本，默认公网端口是 `20132`。
+
+```sh
+chmod +x setup-home-xray-reality-alpine.sh
+HOME_PORT=20132 sh setup-home-xray-reality-alpine.sh
+```
+
+脚本会安装 Xray、生成 UUID 和 REALITY 密钥，并通过 OpenRC 启动服务。参数会保存到：
+
+```text
+/root/xray-home-credentials.txt
+```
+
+路由器需要转发：
+
+```text
+公网 TCP/20132 → Alpine 主机 TCP/20132
+```
+
+## 2. 洛杉矶线路机添加出站
+
+你的动态公网地址通过 DDNS 域名访问，所以 `address` 填：
+
+```text
+hkt-1.ddns-go.de
+```
+
+把下面对象加入线路机现有配置的 `outbounds` 数组。占位符替换成脚本输出的值。
+
+```json
+{
+  "tag": "home-residential",
+  "protocol": "vless",
+  "settings": {
+    "address": "hkt-1.ddns-go.de",
+    "port": 20132,
+    "id": "家宽UUID",
+    "encryption": "none",
+    "flow": "xtls-rprx-vision"
+  },
+  "streamSettings": {
+    "network": "tcp",
+    "security": "reality",
+    "realitySettings": {
+      "fingerprint": "chrome",
+      "serverName": "脚本输出的REALITY_SNI",
+      "publicKey": "脚本输出的REALITY_PUBLIC_KEY",
+      "shortId": "脚本输出的REALITY_SHORT_ID",
+      "spiderX": "/"
+    }
+  }
+}
+```
+
+## 3. 把客户端流量路由到家宽
+
+把规则放在线路机 `routing.rules` 的前面。`client-in` 改成线路机实际的客户端入站 `tag`。
+
+```json
+{
+  "type": "field",
+  "inboundTag": [
+    "client-in"
+  ],
+  "outboundTag": "home-residential"
+}
+```
+
+如果线路机由 3x-ui 管理，应在面板的出站和路由页面添加，不要直接改面板会覆盖的配置文件。
+
+## 4. 检查线路
+
+在洛杉矶线路机执行：
+
+```bash
+nc -vz hkt-1.ddns-go.de 20132
+xray run -test -config /usr/local/etc/xray/config.json
+systemctl restart xray
+journalctl -u xray -n 50 --no-pager
+```
+
+最后从客户端访问 IP 查询网站，确认出口显示的是家宽当前公网 IP。
+
+## 前提
+
+脚本需要 Alpine 主机的本地终端、串口或 Web 控制台，并且有 root 权限。只有一个商家代理端口、没有系统控制台时，不能安装 Xray，只能使用商家提供的 SOCKS5、HTTP 或 Shadowsocks 参数。
